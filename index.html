@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espíritos de Moonstone Island</title>
+<meta name="claude:search" content="Checklist colecionável dos espíritos do jogo Moonstone Island, com foto normal e holográfica de cada um. A pessoa marca os que já tem, marca os holográficos e filtra por elemento, origem, tipo e status. Visual de ilha à noite com cartas coloridas por elemento, em grade ou em tabela, como uma Pokédex.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6f3f0,#0b1a21);--card:light-dark(#fff,#13262f);--ink:light-dark(#10262d,#e8f3f1);--mut:light-dark(#4f6970,#93acb2);--line:light-dark(#cfe2de,#24404a);--sea:#0f4c5c;--moon:#b79cff;--ok:#2bb673}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sea);color:#eef9f7;padding:28px 0 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff 0,#e5dbff 35%,#b79cff 70%,transparent 72%);opacity:.9}
+header .wrap{position:relative;z-index:1}
+h1{font-size:clamp(32px,6vw,50px)}
+header p{margin:6px 0 16px;color:#bfe0dc;max-width:60ch}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.big{font-family:"Pixelify Sans";font-size:36px}
+.bar{flex:1 1 220px;height:14px;border-radius:8px;background:#0a3541;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7fe0b0,var(--moon));width:0;transition:width .3s}
+.els{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.els span{font-size:13px;background:#0a3541;padding:3px 9px;border-radius:20px}
+.els b{color:#fff}
+</style>
+<header>
+<div class="wrap">
+<h1>Espíritos de Moonstone Island</h1>
+<p>Marque os espíritos que você já tem e os holográficos. Dados e imagens da wiki oficial.</p>
+<div class="prog"><span class="big" id="cnt">0/118</span><div class="bar"><i id="barI"></i></div><span id="hcnt">✦ 0 holo</span></div>
+<div class="els" id="els"></div>
+</div>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+input[type=search],select{height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
+input[type=search]{flex:1 1 200px}
+.chip,.seg button{height:36px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--c);border-color:transparent;color:#10262d}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.clr{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;height:36px}
+#res{color:var(--mut);font-size:14px;margin-left:auto}
+@media(max-width:900px){.tools{position:static}}
+</style>
+<section class="tools">
+<div class="wrap">
+<div class="row">
+<input type="search" id="q" placeholder="Buscar por nome ou habilidade" aria-label="Buscar">
+<select id="orig" aria-label="Origem"><option value="">Todas as origens</option></select>
+<div class="seg" id="view" role="group" aria-label="Visualização"><button data-v="grid" aria-pressed="true">Grade</button><button data-v="table" aria-pressed="false">Tabela</button></div>
+</div>
+<div class="row" id="chips" role="group" aria-label="Elementos"></div>
+<div class="row">
+<div class="seg" id="kind" role="group" aria-label="Tipo"><button data-v="" aria-pressed="true">Todos</button><button data-v="0" aria-pressed="false">Básicos</button><button data-v="1" aria-pressed="false">Evoluídos</button></div>
+<div class="seg" id="stat" role="group" aria-label="Status"><button data-v="" aria-pressed="true">Todos</button><button data-v="have" aria-pressed="false">Tenho</button><button data-v="miss" aria-pressed="false">Faltam</button><button data-v="holo" aria-pressed="false">Holo</button></div>
+<div class="seg" id="art" role="group" aria-label="Imagem"><button data-v="n" aria-pressed="true">Normal</button><button data-v="h" aria-pressed="false">Holo</button></div>
+<button class="clr" id="clr">Limpar filtros</button>
+<span id="res"></span>
+</div>
+</div>
+</section>
+
+<style>
+main{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.card.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.pic{background:var(--c);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.pic img{width:72%;height:72%;object-fit:contain;image-rendering:pixelated}
+.ph{font-family:"Pixelify Sans";font-size:44px;color:#10262d;opacity:.55}
+.ck{position:absolute;top:8px;left:8px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.ck input{appearance:none;width:30px;height:30px;border-radius:8px;border:2px solid #10262d;background:#fffd;cursor:pointer;margin:0;display:grid;place-items:center}
+.ck input:checked{background:var(--ok);border-color:var(--ok)}
+.ck input:checked::after{content:"✓";color:#fff;font-weight:800;font-size:20px;line-height:1}
+.hb{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.hb span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff8;color:#10262d80;font-size:17px}
+.hb[aria-pressed=true] span{background:linear-gradient(135deg,#ffd1f4,#b79cff,#8fe6ff);color:#2a1660}
+.inf{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nm{font-weight:800;font-size:17px}
+.tg{display:flex;gap:4px;flex-wrap:wrap}
+.tg span{font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--c);color:#10262d}
+.ab{font-size:13px;color:var(--mut)}
+.ab b{color:var(--ink)}
+.or{font-size:12px;color:var(--mut);margin-top:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}
+th{font-size:13px;color:var(--mut)}
+tr.on td{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+td .tp{width:48px;height:48px;border-radius:10px;background:var(--c);display:grid;place-items:center}
+td .tp img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+td .tp .ph{font-size:22px}
+td .ck,td .hb{position:static}
+.empty{text-align:center;color:var(--mut);padding:40px}
+footer{color:var(--mut);font-size:13px;padding:0 0 30px}
+footer a{color:inherit}
+</style>
+<main><div class="wrap" id="out"></div></main>
+<footer><div class="wrap">Fonte: <a href="https://moonstoneisland.wiki.gg/wiki/Spirits">Moonstone Island Wiki — Spirits</a>. Habilidades e origens em inglês, como no jogo. <span id="sync"></span></div></footer>
+
+<script>
+{
+const E={Earth:["Terra","#F7CA9E"],Water:["Água","#75CEFA"],Poison:["Veneno","#CDA8EC"],Electric:["Elétrico","#F6E18D"],Fire:["Fogo","#F8A58C"],Ice:["Gelo","#BFEFF5"],Psychic:["Psíquico","#F6AED6"],Dark:["Sombrio","#A99FCB"]};
+// [evoluído, nome, elementos, habilidade, efeito, origem/evolui de, imagem normal, imagem holo]
+const D=[
+[0,"Ankylo","Earth","Bad Temper","Ankylo automatically gains 1 Rage every 3 turns.","Egg"],
+[0,"Brickhouse","Earth","Mad House","If a Tackle card is available, draw it from your draw pile at the beginning of each turn.","Earth Island"],
+[0,"Chiminea","Earth","Get Rocked","30% chance to break rocks in one hit.","Earth Island Mine"],
+[0,"Coolslime","Earth","Free Food","Once tamed, feeding this Spirit in battle costs 0 Energy.","Earth Island"],
+[0,"Dusty","Earth","Lil Guy Energy","Whenever one of your Attacks is completely blocked, you gain 1 Energy.","Earth Island"],
+[0,"Fluffox","Earth","Friendly Fluff","Increases chances of successfully chatting, flirting, and joking.","Earth Island"],
+[0,"Gemlin","Earth","Reliable Talent","At the start of each turn, draw an additional Attack card.","Earth Island Mine"],
+[0,"Hopstraw","Earth","Scary Straw","Increases chances of successfully fleeing from battle by 10%.","Earth Island"],
+[0,"Longlog","Earth","Log Jog","Stamina reduced 10% slower.","Egg OR Temple"],
+[0,"Mumbleweed","Earth","Mumble Tumble","Whenever Mumbleweed reduces an enemy to 0 Armor, draw a card.","Earth Island"],
+[0,"Oaken","Earth","Bark Bash","When Oaken makes an enemy Dizzy, its Power raises by 1 for the rest of combat.","Earth Island"],
+[0,"Pappus","Earth","Breeze Bender","Reduces wind resistance while flying.","Earth Island"],
+[0,"Punchypot","Earth","Plentiful Punches","Spawns one Uppercut in your hand at the start of each turn.","Earth Island Mine"],
+[0,"Womr","Earth","Lawn Mowr","Walking through grass cuts it down.","Earth Island"],
+[0,"Beabeau","Water","Cool Shades","Beabeau earns 10% more XP on sunny days.","Water Island"],
+[0,"Claudio","Water","Rain Run","When following you, increases your movement speed by 20% on rainy and snowy days.","Water Island"],
+[0,"Dropple","Water","Salt vs. Steel","Reduces an enemy's Armor by 1 each round.","Egg OR Temple"],
+[0,"Eleplant","Water","Shrub Spout","While following you, grass grows behind you.","Water Island"],
+[0,"Fishbo","Water","Fish Food","When you feed a spirit in combat, Fishbo heals for 10 HP.","Water Island"],
+[0,"Flote","Water","Sailor's Delight","On Flote's first turn it heals up to half of its HP.","Water Island"],
+[0,"Octopup","Water","Regenereight","Healing pools also heal HP of Spirits equal to Stamina gain.","Water Island"],
+[0,"Sandcrashle","Water","Hidden Treasure","25% chance that rocks on Water islands drop coins while Sandcrashle follows you.","Water Island"],
+[0,"Snorcko","Water","Snorkle Scout","While following you, fish bite faster while fishing.","Water Island"],
+[0,"Starsee","Water","Friendly Face","Enemy Spirits are 20% easier to Tame.","Water Island"],
+[0,"Torble","Water","Tough Tortoise","The first time Torble's health falls below 50%, automatically apply 5 regen.","Water Island Mine"],
+[0,"Birdbrain","Poison","Bird Bane","Applies Poison equal to its Power to itself at the start of its first turn. On its third turn, applies all its Poison to a random Enemy.","Poison Island"],
+[0,"Emoshroom","Poison","Shroom Shrink","When 3 or less Poison is applied to Emoshroom, it reduces that Poison to 0.","Poison Island"],
+[0,"Marsha","Poison","Benevolent Bane","Whenever you apply Poison, apply an additional 1 Poison to all enemies.","Poison Island"],
+[0,"Radlad","Poison","Rad Dish","Converts Stamina loss from eating crops into Stamina gain.","Poison Island"],
+[0,"Ribbite","Poison","Bouncing Bane","Whenever an enemy dies, transfer any Poison it has to a random enemy.","Poison Island"],
+[0,"Shrubbin","Poison","Topiary Target","Enemy spirits are more likely to target this Spirit.","Poison Island"],
+[0,"Snaplant","Poison","Potent Poison","Apply 1 Poison to a random enemy Spirit when at full health.","Egg OR Temple"],
+[0,"Taddle","Poison","Swamp Skin","Taddle applies 1 poison to all enemies each time its Armor is reduced.","Poison Island"],
+[0,"Toxitoe","Poison","Sock Song","While following you, this spirit allows the warp whistle to be used a second time per day.","Poison Island"],
+[0,"Trunkle","Poison","Fungal Fumes","At the start of this Spirit's first turn, automatically apply 3 poison to all enemies.","Poison Island Mine"],
+[0,"Armbot","Electric","Long Arms","Increases item pickup range by 2 tiles.","Electric Island"],
+[0,"Barkbyte","Electric","Dig Dog","While following you, this spirit allows a second mine to be found on each island.","Electric Island"],
+[0,"Bittybolt","Electric","Energy Efficient","Reduces cost of Charge cards to 0 for one turn when 3 or more are in your hand.","Electric Island"],
+[0,"Breadmaus","Electric","Burnt Toast","At the start of its third turn this spirit gains Charge equal to the number of Charge cards that have been Exhausted.","Electric Island"],
+[0,"Bulbot","Electric","Totally Lit","Illuminates dark rooms in dungeons.","Electric Island Mine"],
+[0,"Burgloon","Electric","Spirit Spoils","Whenever you win a battle, receive coins equal to combined enemy level.","Electric Island"],
+[0,"Capacibee","Electric","Recharge","The first time Capacibee falls to 0 HP, its HP is restored to 10.","Electric Island"],
+[0,"Cumulo","Electric","Breaker","At the start of your first turn, remove 1 Armor from all enemies.","Electric Island"],
+[0,"Kiwiwatt","Electric","Frizzy Friend","Creates a Charge card every round and adds it to your hand, unless your hand is full.","Egg"],
+[0,"Snohm","Electric","Take Thisss","Applies 1 Charge to itself at the beginning of each round.","Electric Island"],
+[0,"Sparky","Electric","Overload","Sets a random enemy's card to Exhaust.","Egg OR Temple"],
+[0,"Bonefire","Fire","Combustion Engine","If an enemy is banished from Burn, start your next turn with 1 extra Energy.","Fire Island"],
+[0,"Carkey","Fire","Fire Foot","While following you, your walking speed increases by 1% every second up to 20%. Resets when you stop walking.","Fire Island"],
+[0,"Flamane","Fire","Lucky Light","Sometimes turns fire hazard damage into Stamina gain.","Fire Island"],
+[0,"Flambit","Fire","Hot in Here","At the start of each of your turns apply 1 Burn to each enemy.","Fire Island"],
+[0,"Hoppot","Fire","First Sip","This Spirit’s first attack has a 50% chance of being a critical hit.","Fire Island Mine"],
+[0,"Lucerna","Fire","Rekindle","At the end of combat, Lucerna restores 50% of HP lost.","Fire Island Mine"],
+[0,"Pombomb","Fire","Exploding Puppies","If your hand isn’t full, add one Explode+ card to your hand at the beginning of each round.","Fire Island"],
+[0,"Prikli","Fire","Needler","At the start of combat Prikli applies Sharp equal to its Power to itself.","Egg"],
+[0,"Sheemp","Fire","Hot to Touch","Any time Sheemp takes Fire damage, it applies Burn equal to its Power to a random enemy.","Fire Island"],
+[0,"Sinjin","Fire","Burn Bright","Increase either Power or Speed by 1 and lose 3 HP each turn.","Fire Island"],
+[0,"Spyreling","Fire","Slay with Fire","When this spirit makes a spirit dizzy, it applies 1 Rage to itself and Burn equal to its Power to the Dizzy Spirit.","Fire Island"],
+[0,"Bandicle","Ice","Ice Gold","Earn more coins from battles.","Winter Season"],
+[0,"Bonguin","Ice","Frost Layer","If Bonguin isn't Dizzy, its Armor increases by 1 up to its maximum every turn.","Winter Season"],
+[0,"Eyesee","Ice","Double Scoop","Draw two additonal cards from this Sprit's deck at the beginning of combat.","Winter Season"],
+[0,"Glovem","Ice","Chill Vibes","While following you, Ice spirits have a chance to spawn during any season.","Winter Season"],
+[0,"Grampus","Ice","Mighty Moustache","Nullifies the first negative condition applied to it each round.","Winter Season"],
+[0,"Honkshoo","Ice","Catchin Z's","When this spirit is following you, it has a chance to gain a level when you go to bed before midnight.","Winter Season"],
+[0,"Hygge","Ice","Gift Giver","When this Spirit is in your party, Spirits that are banished in battle still gain XP.","Winter Season"],
+[0,"Sorbaton","Ice","Shaved Ice","At the start of combat apply 1 Freeze to all enemies.","Winter Season"],
+[0,"Whistler","Ice","Fresh Pow","On snowy days Spirits gain 20% more XP from battles.","Winter Season"],
+[0,"Yeeti","Ice","Snowball","Any Sharp applied to this Spirit is doubled.","Winter Season"],
+[0,"Beardini","Psychic","Disappearing Act","When it's Armor is reduced to 0, it automatically applies 1 Intangible to itself.","Psychic Storm"],
+[0,"Jelbell","Psychic","Sea Sight","Increases chances of finding Holographic Spirits.","Psychic Storm"],
+[0,"Lookachoo","Psychic","Sneezy Breezy","Whenever an enemy is banished, draw 1 card and gain 1 Energy.","Psychic Storm"],
+[0,"Loonylid","Psychic","Kindred Spirits","Reduce Magic Man's shop prices (by 20%).","Psychic Storm"],
+[0,"Magicat","Psychic","Magic Wand","Upgrades one random card in your hand every time.","Psychic Storm"],
+[0,"Minoot","Psychic","Shuffle Time","Every time you shuffle your discard pile into your draw pile, gain 1 Energy.","Egg"],
+[0,"Mystislime","Psychic","Slime Skill","Any time you play 5 skills in one turn, gain 1 Energy.","Psychic Storm"],
+[0,"Posho","Psychic","Become Ethereal","Every 3 turns Posho applies 1 intangible to itself.","Psychic Storm"],
+[0,"Rablit","Psychic","Lamp Light","Moonstone glow brighter.","Psychic Storm"],
+[0,"Shadeling","Psychic","Ancient Aura","While following you, only Psychic Spirits appear during Psychic storms.","Special Egg"],
+[0,"Taro","Psychic","Tranquil Trot","While following you, wild Spirits are 50% less likely to detect you.","Psychic Storm"],
+[0,"Arkeya","Dark","Eldritch Toll","Subtract 10% of HP from all enemies at the start of Arkeya's first turn.","Dark Island"],
+[0,"Bungo","Dark","Bungovision","While following you, Psychic storms appear on your minimap.","Dark Island"],
+[0,"Catsket","Dark","Raise Dead","When you banish a spirit, Catsket steals up to 10 HP from each enemy.","Dark Island"],
+[0,"Darclock","Dark","Time Heals All","Heals back to full health every 5 rounds of battle.","Dark Island"],
+[0,"Darkoffee","Dark","Caffeine Kick","At the end of combat gain 30 Stamina.","Dark Island"],
+[0,"Evileye","Dark","Unwelcome Presence","Spirits spawn more frequently.","Dark Island"],
+[0,"Fangface","Dark","Demon Dice","At the start of your turn, gain between -2 and +3 Energy.","Dark Island"],
+[0,"Karyote","Dark","Dark Blessing","At the start of your first turn, draw 1 additional card.","Dark Island"],
+[0,"Puppox","Dark","Eerie Jig","Completely removes one random condition at the start of its turn.","Egg OR Close The Rift"],
+[0,"Wolfbane","Dark","Death Grip","Retain any of Wolfbane's cards drawn at the start of battle.","Dark Island"],
+[1,"Fishbro","Earth/Water","Fishflip","10% chance that enemy Spirits using Attacks hit themself instead of their target.","Fishbo"],
+[1,"Digbot","Earth/Electric","Dig Deep","When you enter a mine (new or old) with Digbot following, there is a 50% chance to open a Deep Mine.","Armbot"],
+[1,"Triiygge","Earth/Ice","Bounteous Bear","When this Spirit is in your party, Spirits that are banished in battle gain extra XP.","Hygge"],
+[1,"Leila","Water/Poison","Ohana Mana","At the start of your turn, convert all enemy conditions into Poison.","Marsha"],
+[1,"Sorbmarine","Water/Ice","Troll Trot","While this spirit is following you, you have a chance to catch fish while swimming.","Sorbaton"],
+[1,"Washo","Water/Psychic","Life Buoy","The first time one of Washo's allies is reduced to 0hp they regain 10hp and apply 1 Intangible.","Posho"],
+[1,"Pappoinpy","Poison/Earth","Wind Walker","Changes the direction of the wind so it is always at your back.","Pappus"],
+[1,"Flowmane","Poison/Fire","Flower Power","While this Spirit is following you, Saplings grow 300% faster.","Flamane"],
+[1,"Tarox","Poison/Psychic","Invisible Ivy","While this spirit is following you, wild Spirits cannot detect you.","Taro"],
+[1,"Toxee","Poison/Dark","Energy Drink","If you win a battle, refill your stamina by 50%.","Darkoffee"],
+[1,"Squallio","Electric/Water","Static Storm","Whenever this Spirit applies Charge to itself it distributes the same amount of Charge randomly between allies.","Claudio"],
+[1,"Ribrr","Electric/Poison","Poison Surge","Whenever an enemy is Banished, transfer any Poison it has to a random enemy and apply 3 Charge to itself.","Ribbite"],
+[1,"Beardjinni","Electric/Psychic","Dizzy Discount","When Beardjini becomes Dizzy, reduce the cost of the top 3 cards in your draw pile by 1.","Beardini"],
+[1,"Bombo","Fire/Earth","Mister Bombastic","When Bombo's Armor is reduced to 0, it reduces a random enemy's HP by 50%.","Dusty"],
+[1,"Drakylo","Fire/Earth","Hot Temper","Every 3 turns, Drakylo gains 1 Rage and applies Burn equal to its Power to all enemies.","Ankylo"],
+[1,"Packo","Fire/Water","Flaming Fly","While this spirit is following you, you can fish through ice in Winter.","Snorcko"],
+[1,"Toastmaus","Fire/Electric","Toast Time","While Toastmaus is following you, food doesn't burn.","Breadmaus"],
+[1,"Missileface","Fire/Dark","Devil Dice","At the start of your turn, gain between -3 and +5 Energy.","Fangface"],
+[1,"Shrubball","Ice/Poison","Snow Stone","If this Spirit banishes an enemy during combat, you have a chance of receiving Evo Stone as a reward.","Shrubbin"],
+[1,"Bagloon","Ice/Electric","Bag Secured","Increases chances of getting Moonstone as a battle reward.","Burgloon"],
+[1,"Icikli","Ice/Fire","Cold Snap","Every 3 turns Icikli applies Sharp to itself equal to the total of all conditions currently applied to all Spirits.","Prikli"],
+[1,"Snolf","Ice/Dark","Slippery Start","On your first turn, Draw 8 cards and set them all to Retain.","Wolfbane"],
+[1,"Hopsight","Psychic/Earth","Soul Straw","Any time you banish a Spirit, gain 2 Energy.","Hopstraw"],
+[1,"Psybee","Psychic/Electric","Neurocharge","The first time Psybee falls to 0 HP, its HP is restored to 30%, and it gains 10 Charge.","Capacibee"],
+[1,"Dreamp","Psychic/Fire","Sheepish Shot","Any time Dreamp takes more than 1 damage, it applies 1 Intangible to itself.","Sheemp"],
+[1,"Swaddlin","Psychic/Ice","Cozy Copy","Duplicate the first card you draw and restore 1 Armor each round.","Bonguin"],
+[1,"Darktower","Dark/Earth","Shadow Keep","If available, draw one Tackle card and one Ethereal card at the beginning of each turn.","Brickhouse"],
+[1,"Warble","Dark/Water","Warble Womp","When Warble's health falls below 50%, it applies 1 Etheral to itself and all allies.","Torble"],
+[1,"Darkbyte","Dark/Electric","Data Miner","While following you, this spirit allows up to 3 mines to be found on each island.","Barkbyte"],
+[1,"Darkitten","Dark/Psychic","Magic Hat","Upgrades one random card in your hand every turn and sets its cost to 0 until played.","Magicat"]
+];
+const NOHOLO=new Set(["Missileface"]);
+const S=D.map(([ev,n,el,ab,fx,or])=>({ev,n,el:el.split("/"),ab,fx,or:ev?"Evolui de "+or:or,img:"img/"+n+".png",holo:NOHOLO.has(n)?"":"img/"+n+"_Holo.png"}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=i=>document.getElementById(i);
+
+// ---- estado ----
+const KEY="msi-spirits-v1";
+let have=new Set(),holo=new Set();
+try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");have=new Set(o.have||[]);holo=new Set(o.holo||[])}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify({have:[...have],holo:[...holo]}))}catch(e){}};
+const F={q:"",orig:"",els:[],kind:"",stat:"",art:"n",view:"grid"};
+Object.assign(F,window.claude?.hot?.data?.F||{});
+window.claude?.hot?.snapshot?.(()=>({F}));
+
+// ---- controles ----
+const origins=[...new Set(S.filter(s=>!s.ev).map(s=>s.or))].sort();
+$("orig").insertAdjacentHTML("beforeend",origins.map(o=>`<option>${esc(o)}</option>`).join("")+`<option value="__evo">Evoluídos (por evolução)</option>`);
+$("chips").innerHTML=Object.entries(E).map(([k,[pt,c]])=>`<button class="chip" style="--c:${c}" data-e="${k}" aria-pressed="false">${pt}</button>`).join("");
+const segSet=(id,v)=>$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+const syncCtl=()=>{$("q").value=F.q;$("orig").value=F.orig;["kind","stat","art","view"].forEach(k=>segSet(k,F[k]));$("chips").querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",F.els.includes(b.dataset.e)))};
+
+const ph=n=>`<span class="ph">${esc(n[0])}</span>`;
+const pic=s=>{const src=F.art==="h"&&s.holo?s.holo:s.img;return `<img src="${src}" alt="${esc(s.n)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${s.n[0]}'}))">`};
+const tags=s=>s.el.map(e=>`<span style="--c:${E[e][1]}">${E[e][0]}</span>`).join("");
+const ck=s=>`<label class="ck" title="Tenho"><input type="checkbox" data-n="${s.n}" ${have.has(s.n)?"checked":""} aria-label="Tenho ${esc(s.n)}"></label>`;
+const hb=s=>`<button class="hb" data-h="${s.n}" aria-pressed="${holo.has(s.n)}" title="Tenho holográfico" aria-label="Holográfico ${esc(s.n)}"><span>✦</span></button>`;
+const bg=s=>s.el.length>1?`linear-gradient(135deg,${E[s.el[0]][1]} 50%,${E[s.el[1]][1]} 50%)`:E[s.el[0]][1];
+
+const list=()=>{const q=F.q.trim().toLowerCase();return S.filter(s=>
+ (!q||(s.n+" "+s.ab+" "+s.fx).toLowerCase().includes(q))&&
+ (!F.orig||(F.orig==="__evo"?s.ev:s.or===F.orig))&&
+ (!F.els.length||F.els.some(e=>s.el.includes(e)))&&
+ (F.kind===""||String(s.ev)===F.kind)&&
+ (F.stat===""||(F.stat==="have"?have.has(s.n):F.stat==="miss"?!have.has(s.n):holo.has(s.n))))};
+
+const render=()=>{
+ const L=list();
+ $("res").textContent=L.length+" de "+S.length;
+ if(!L.length){$("out").innerHTML='<p class="empty">Nenhum espírito com esses filtros.</p>';return}
+ if(F.view==="grid"){
+  $("out").innerHTML='<div class="grid">'+L.map(s=>`<article class="card${have.has(s.n)?" on":""}" style="--c:${E[s.el[0]][1]}"><div class="pic" style="background:${bg(s)}">${pic(s)}${ck(s)}${s.holo?hb(s):""}</div><div class="inf"><div class="nm">${esc(s.n)}</div><div class="tg">${tags(s)}</div><div class="ab" title="${esc(s.fx)}"><b>${esc(s.ab)}</b> · ${esc(s.fx)}</div><div class="or">${esc(s.or)}</div></div></article>`).join("")+'</div>';
+ }else{
+  $("out").innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Tenho</th><th>Foto</th><th>Nome</th><th>Elemento</th><th>Habilidade</th><th>Origem</th><th>Holo</th></tr></thead><tbody>'+L.map(s=>`<tr class="${have.has(s.n)?"on":""}"><td>${ck(s)}</td><td><div class="tp" style="background:${bg(s)}">${pic(s)}</div></td><td><b>${esc(s.n)}</b></td><td><div class="tg">${tags(s)}</div></td><td class="ab"><b>${esc(s.ab)}</b><br>${esc(s.fx)}</td><td>${esc(s.or)}</td><td>${s.holo?hb(s):"—"}</td></tr>`).join("")+'</tbody></table></div>';
+ }
+};
+const stats=()=>{
+ $("cnt").textContent=have.size+"/"+S.length;
+ $("barI").style.width=(have.size/S.length*100)+"%";
+ $("hcnt").textContent="✦ "+holo.size+" holo";
+ $("els").innerHTML=Object.entries(E).map(([k,[pt]])=>{const a=S.filter(s=>s.el[0]===k);return `<span>${pt} <b>${a.filter(s=>have.has(s.n)).length}/${a.length}</b></span>`}).join("");
+};
+const all=()=>{syncCtl();render();stats()};
+
+// ---- eventos ----
+$("q").addEventListener("input",e=>{F.q=e.target.value;render()});
+$("orig").addEventListener("change",e=>{F.orig=e.target.value;render()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.e;F.els=F.els.includes(k)?F.els.filter(x=>x!==k):[...F.els,k];all()});
+["kind","stat","art","view"].forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F[id]=b.dataset.v;all()}));
+$("clr").addEventListener("click",()=>{Object.assign(F,{q:"",orig:"",els:[],kind:"",stat:""});all()});
+$("out").addEventListener("change",e=>{const n=e.target.dataset?.n;if(!n)return;e.target.checked?have.add(n):have.delete(n);save(n);e.target.closest(".card,tr")?.classList.toggle("on",e.target.checked);stats();if(F.stat)render()});
+$("out").addEventListener("click",e=>{const b=e.target.closest(".hb");if(!b)return;const n=b.dataset.h;holo.has(n)?holo.delete(n):holo.add(n);b.setAttribute("aria-pressed",holo.has(n));save(n);stats();if(F.stat)render()});
+
+// ---- sincronização (conta do Claude) ----
+let col=null;
+const save=n=>{saveLocal();if(col)col.doc(n).set({have:have.has(n),holo:holo.has(n)}).catch(()=>{$("sync").textContent="Não foi possível salvar na conta; salvo neste navegador."})};
+(async()=>{try{
+ const [db,user]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")]);
+ if(!db||!user)return;
+ const id=await user.id();if(!id)return;
+ col=db.collection("data/users/"+id);
+ const t=setTimeout(()=>{$("sync").textContent="Salvo neste navegador."},10000);
+ col.onSnapshot(snap=>{clearTimeout(t);if(snap.metadata?.fromCache&&!snap.docs.length)return;
+  if(!snap.docs.length&&(have.size||holo.size)){ // primeira vez: envia o que já estava salvo localmente
+   S.forEach(s=>{if(have.has(s.n)||holo.has(s.n))col.doc(s.n).set({have:have.has(s.n),holo:holo.has(s.n)})});return}
+  snap.docs.forEach(d=>{const n=d.id,v=d.data();v.have?have.add(n):have.delete(n);v.holo?holo.add(n):holo.delete(n)});
+  saveLocal();render();stats();$("sync").textContent="Progresso salvo na sua conta.";
+ },()=>{clearTimeout(t)});
+}catch(e){}})();
+
+addEventListener("claude:export",e=>e.detail.setRows("#out",S.map(s=>({Tenho:have.has(s.n)?"✓":"",Holo:holo.has(s.n)?"✓":"",Nome:s.n,Elemento:s.el.map(x=>E[x][0]).join("/"),Habilidade:s.ab+" — "+s.fx,Origem:s.or}))));
+all();
+}
+</script>
+</body>
+</html>
